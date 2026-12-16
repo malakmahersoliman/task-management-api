@@ -1,11 +1,16 @@
 package com.example.taskmanager.entity;
 
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+
+
+@Entity
+@Table(name = "tasks")
 @Data  //getter , setters , tostring , equals, hashcode
 
 @NoArgsConstructor
@@ -13,10 +18,35 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 
 // both create constructor
+
 public class Task {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
     private String title;
+
+    @Column(length = 500)
     private String description;
-    private boolean completed;
+
+    @Column(nullable = false)
+    private boolean completed = false;
+
+    @Column(name = "created_at", nullable = false,updatable = false)
     private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate(){
+        createdAt = LocalDateTime.now();
+    }
+    /*
+    * JPA specifies seven optional lifecycle events that are called:
+     * before persist is called for a new entity – @PrePersist
+     * after persist is called for a new entity – @PostPersist
+     * before an entity is removed – @PreRemove
+     * after an entity has been deleted – @PostRemove
+     * before the update operation – @PreUpdate
+     * after an entity is updated – @PostUpdate
+     * after an entity has been loaded – @PostLoad
+     * */
 }
