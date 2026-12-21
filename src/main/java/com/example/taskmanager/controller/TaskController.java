@@ -2,7 +2,7 @@ package com.example.taskmanager.controller;
 
 
 import com.example.taskmanager.entity.Task;
-import com.example.taskmanager.repository.TaskRepository;
+import com.example.taskmanager.service.TaskService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,13 +20,14 @@ public class TaskController {
 //    private List<Task> tasks = new ArrayList<>();
 //    private Long nextId = 1L;
 
-    private final TaskRepository taskRepository;
-    public TaskController(TaskRepository taskRepository) {
-        this.taskRepository = taskRepository;
+    private final TaskService taskService;
+    public TaskController(TaskService taskService) {
+        this.taskService = taskService;
     }
     @GetMapping
     public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+       // return taskRepository.findAll();
+        return taskService.findAllTasks();
     }
 
     @GetMapping("/{id}")
@@ -40,7 +41,7 @@ public class TaskController {
 //                .findFirst()
 //                .orElse(null);
         //return taskRepository.findById(id).orElse(null);
-        Task task = taskRepository.findById(id).orElse(null);
+        Task task = taskService.getTaskById(id);
 
         if (task == null) {
             return ResponseEntity.notFound().build();
@@ -60,10 +61,7 @@ public class TaskController {
 //        task.setId(null);
 //        task.setCompleted(false);
 //        return taskRepository.save(task);
-        task.setId(null);
-        task.setCompleted(false);
-
-        Task savedTask = taskRepository.save(task);
+        Task savedTask = taskService.createTask(task);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(savedTask);
@@ -81,15 +79,11 @@ public class TaskController {
 //            }
 //        }
 //        return null;
-        Task savedTask = taskRepository.findById(id).orElse(null);
-        if (savedTask == null){
+
+        Task result = taskService.updateTask(id, updatedTask);
+        if (result == null) {
             return ResponseEntity.notFound().build();
         }
-        savedTask.setTitle(updatedTask.getTitle());
-        savedTask.setDescription(updatedTask.getDescription());
-        savedTask.setCompleted(updatedTask.isCompleted());
-
-        Task result = taskRepository.save(savedTask);
         return ResponseEntity.ok(result);
 
     }
@@ -98,22 +92,26 @@ public class TaskController {
 
 //        tasks.removeIf(task -> task.getId().equals(id));
 //        taskRepository.deleteById(id);
-        Task task = taskRepository.findById(id).orElse(null);
-        if (task == null){
-            return ResponseEntity.notFound().build();
+
+        boolean result = taskService.deleteTask(id);
+
+        if (result) {
+            return ResponseEntity.ok().build();
         }
-        taskRepository.delete(task);
-        return ResponseEntity.ok().build();
+
+        return ResponseEntity.notFound().build();
     }
     @GetMapping("/completed/{completed}")
     public List<Task> getCompletedTasks(
             @PathVariable Boolean completed){
        // return taskRepository.findByCompleted(completed);
-        return taskRepository.findByCompleted(completed);
+        return taskService.getCompletedTasks(completed);
     }
     @GetMapping("/search")
     public  List<Task> searchTask(@RequestParam String title){
-        return taskRepository.findByTitleContainingIgnoreCase(title);
+       // return taskRepository.findByTitleContainingIgnoreCase(title);
+        return taskService.searchTasks(title);
+
     }
     /*
     * 200 ok - Successful GET, PUT , DELETE
