@@ -105,6 +105,16 @@ public class TaskController {
         taskRepository.delete(task);
         return ResponseEntity.ok().build();
     }
+    @GetMapping("/completed/{completed}")
+    public List<Task> getCompletedTasks(
+            @PathVariable Boolean completed){
+       // return taskRepository.findByCompleted(completed);
+        return taskRepository.findByCompleted(completed);
+    }
+    @GetMapping("/search")
+    public  List<Task> searchTask(@RequestParam String title){
+        return taskRepository.findByTitleContainingIgnoreCase(title);
+    }
     /*
     * 200 ok - Successful GET, PUT , DELETE
     * 201 Created - Successful POST ( we should return this)
