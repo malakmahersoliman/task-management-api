@@ -3,6 +3,7 @@ package com.example.taskmanager.service;
 
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.repository.TaskRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -24,12 +25,16 @@ public class TaskService {
     public Task getTaskById(Long id) {
         return taskRepository.findById(id).orElse(null);
     }
+
+    @Transactional
     public Task createTask(Task task) {
         task.setId(null);
         task.setCompleted(false);
 
         return taskRepository.save(task);
     }
+
+    @Transactional
     public Task updateTask(Long id, Task updatedTask){
         Task savedTask = getTaskById(id);
         if (savedTask == null){
@@ -39,9 +44,9 @@ public class TaskService {
         savedTask.setDescription(updatedTask.getDescription());
         savedTask.setCompleted(updatedTask.isCompleted());
 
-
         return taskRepository.save(savedTask);
     }
+    @Transactional
     public boolean deleteTask(Long id){
         Task task = getTaskById(id);
         if (task == null){
