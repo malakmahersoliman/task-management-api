@@ -3,12 +3,15 @@ package com.example.taskmanager.controller;
 
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.repository.TaskRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
+
+
+//import java.time.LocalDateTime;
+//import java.util.ArrayList;
+
 
 @RestController //@Controller and @ResponseBody
 @RequestMapping("/api/v1/tasks")//localhot:8080/api/v1/tasks
@@ -27,7 +30,7 @@ public class TaskController {
     }
 
     @GetMapping("/{id}")
-    public Task getTaskById(@PathVariable Long id){
+    public ResponseEntity<Task> getTaskById(@PathVariable Long id){
 //        return tasks.stream()
 //                .filter(task -> task.getId().equals(id))
 //                .findFirst()
@@ -36,23 +39,37 @@ public class TaskController {
 //                .filter(task -> task.getId().equals(id))
 //                .findFirst()
 //                .orElse(null);
-        return taskRepository.findById(id).orElse(null);
+        //return taskRepository.findById(id).orElse(null);
+        Task task = taskRepository.findById(id).orElse(null);
+
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(task);
     }
 
     @PostMapping
-    public Task createTask(@RequestBody Task task){
+    public ResponseEntity<Task> createTask(@RequestBody Task task){
 //        task.setId(nextId++);
 //        task.setCreatedAt(LocalDateTime.now());
 //        task.setCompleted(false);
 //        tasks.add(task);
 //
 //        return task;
+//        task.setId(null);
+//        task.setCompleted(false);
+//        return taskRepository.save(task);
         task.setId(null);
         task.setCompleted(false);
-        return taskRepository.save(task);
+
+        Task savedTask = taskRepository.save(task);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(savedTask);
     }
     @PutMapping("/{id}")
-    public Task updateTask(@PathVariable Long id,
+    public ResponseEntity<Task> updateTask(@PathVariable Long id,
                            @RequestBody Task updatedTask) {
 //        for (int i = 0; i < tasks.size(); i++) {
 //            Task task = tasks.get(i);
@@ -64,21 +81,29 @@ public class TaskController {
 //            }
 //        }
 //        return null;
-        Task task = taskRepository.findById(id).orElse(null);
-        if (task == null){
-            return null;
+        Task savedTask = taskRepository.findById(id).orElse(null);
+        if (savedTask == null){
+            return ResponseEntity.notFound().build();
         }
-        task.setTitle(updatedTask.getTitle());
-        task.setDescription(updatedTask.getDescription());
-        task.setCompleted(updatedTask.isCompleted());
+        savedTask.setTitle(updatedTask.getTitle());
+        savedTask.setDescription(updatedTask.getDescription());
+        savedTask.setCompleted(updatedTask.isCompleted());
 
-        return taskRepository.save(task);
+        Task result = taskRepository.save(savedTask);
+        return ResponseEntity.ok(result);
+
     }
     @DeleteMapping("/{id}")
-    public void deleteTask(@PathVariable Long id){
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id){
 
 //        tasks.removeIf(task -> task.getId().equals(id));
-        taskRepository.deleteById(id);
+//        taskRepository.deleteById(id);
+        Task task = taskRepository.findById(id).orElse(null);
+        if (task == null){
+            return ResponseEntity.notFound().build();
+        }
+        taskRepository.delete(task);
+        return ResponseEntity.ok().build();
     }
     /*
     * 200 ok - Successful GET, PUT , DELETE
