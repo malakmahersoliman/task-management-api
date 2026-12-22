@@ -2,10 +2,9 @@ package com.example.taskmanager.service;
 
 
 import com.example.taskmanager.entity.Task;
+import com.example.taskmanager.exception.TaskNotFoundException;
 import com.example.taskmanager.repository.TaskRepository;
 import jakarta.transaction.Transactional;
-import org.springframework.data.repository.query.Param;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -20,10 +19,14 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
     public List<Task> findAllTasks() {
+
         return taskRepository.findAll();
     }
     public Task getTaskById(Long id) {
-        return taskRepository.findById(id).orElse(null);
+
+        return taskRepository.findById(id)
+                .orElseThrow(() ->
+                        new TaskNotFoundException("Task not found with ID: " + id));
     }
 
     @Transactional
@@ -36,10 +39,7 @@ public class TaskService {
 
     @Transactional
     public Task updateTask(Long id, Task updatedTask){
-        Task savedTask = getTaskById(id);
-        if (savedTask == null){
-            return  null;
-        }
+        Task savedTask =  getTaskById(id);
         savedTask.setTitle(updatedTask.getTitle());
         savedTask.setDescription(updatedTask.getDescription());
         savedTask.setCompleted(updatedTask.isCompleted());
@@ -47,13 +47,10 @@ public class TaskService {
         return taskRepository.save(savedTask);
     }
     @Transactional
-    public boolean deleteTask(Long id){
+    public void deleteTask(Long id){
         Task task = getTaskById(id);
-        if (task == null){
-            return false;
-        }
         taskRepository.delete(task);
-       return true;
+
     }
     public List<Task> getCompletedTasks(Boolean completed){
         return taskRepository.findByCompleted(completed);

@@ -32,35 +32,12 @@ public class TaskController {
 
     @GetMapping("/{id}")
     public ResponseEntity<Task> getTaskById(@PathVariable Long id){
-//        return tasks.stream()
-//                .filter(task -> task.getId().equals(id))
-//                .findFirst()
-//                .orElse(null);
-//        return tasks.stream()
-//                .filter(task -> task.getId().equals(id))
-//                .findFirst()
-//                .orElse(null);
-        //return taskRepository.findById(id).orElse(null);
         Task task = taskService.getTaskById(id);
-
-        if (task == null) {
-            return ResponseEntity.notFound().build();
-        }
-
         return ResponseEntity.ok(task);
     }
 
     @PostMapping
     public ResponseEntity<Task> createTask(@RequestBody Task task){
-//        task.setId(nextId++);
-//        task.setCreatedAt(LocalDateTime.now());
-//        task.setCompleted(false);
-//        tasks.add(task);
-//
-//        return task;
-//        task.setId(null);
-//        task.setCompleted(false);
-//        return taskRepository.save(task);
         Task savedTask = taskService.createTask(task);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -69,16 +46,6 @@ public class TaskController {
     @PutMapping("/{id}")
     public ResponseEntity<Task> updateTask(@PathVariable Long id,
                            @RequestBody Task updatedTask) {
-//        for (int i = 0; i < tasks.size(); i++) {
-//            Task task = tasks.get(i);
-//            if (task.getId().equals(id)) {
-//                updatedtask.setId(id);
-//                updatedtask.setCreatedAt(task.getCreatedAt());
-//                tasks.set(i, updatedtask);
-//                return updatedtask;
-//            }
-//        }
-//        return null;
 
         Task result = taskService.updateTask(id, updatedTask);
         if (result == null) {
@@ -88,28 +55,18 @@ public class TaskController {
 
     }
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable Long id){
-
-//        tasks.removeIf(task -> task.getId().equals(id));
-//        taskRepository.deleteById(id);
-
-        boolean result = taskService.deleteTask(id);
-
-        if (result) {
-            return ResponseEntity.ok().build();
-        }
-
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
+        taskService.deleteTask(id);
+        return ResponseEntity.ok().build();
     }
     @GetMapping("/completed/{completed}")
     public List<Task> getCompletedTasks(
             @PathVariable Boolean completed){
-       // return taskRepository.findByCompleted(completed);
+
         return taskService.getCompletedTasks(completed);
     }
     @GetMapping("/search")
     public  List<Task> searchTask(@RequestParam String title){
-       // return taskRepository.findByTitleContainingIgnoreCase(title);
         return taskService.searchTasks(title);
 
     }
