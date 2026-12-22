@@ -3,22 +3,17 @@ package com.example.taskmanager.controller;
 
 import com.example.taskmanager.entity.Task;
 import com.example.taskmanager.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 
-//import java.time.LocalDateTime;
-//import java.util.ArrayList;
-
 
 @RestController //@Controller and @ResponseBody
 @RequestMapping("/api/v1/tasks")//localhot:8080/api/v1/tasks
 public class TaskController {
-    //Temoporary in-memory task list
-//    private List<Task> tasks = new ArrayList<>();
-//    private Long nextId = 1L;
 
     private final TaskService taskService;
     public TaskController(TaskService taskService) {
@@ -26,7 +21,7 @@ public class TaskController {
     }
     @GetMapping
     public List<Task> getAllTasks() {
-       // return taskRepository.findAll();
+
         return taskService.findAllTasks();
     }
 
@@ -37,7 +32,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task task){
+    public ResponseEntity<Task> createTask( @Valid @RequestBody Task task){
         Task savedTask = taskService.createTask(task);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -45,12 +40,9 @@ public class TaskController {
     }
     @PutMapping("/{id}")
     public ResponseEntity<Task> updateTask(@PathVariable Long id,
-                           @RequestBody Task updatedTask) {
+                           @Valid @RequestBody Task updatedTask) {
 
         Task result = taskService.updateTask(id, updatedTask);
-        if (result == null) {
-            return ResponseEntity.notFound().build();
-        }
         return ResponseEntity.ok(result);
 
     }
