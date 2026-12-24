@@ -1,7 +1,10 @@
 package com.example.taskmanager.controller;
 
 
+import com.example.taskmanager.dto.TaskRequest;
+import com.example.taskmanager.dto.TaskResponse;
 import com.example.taskmanager.entity.Task;
+import com.example.taskmanager.mapper.TaskMapper;
 import com.example.taskmanager.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -20,30 +23,35 @@ public class TaskController {
         this.taskService = taskService;
     }
     @GetMapping
-    public List<Task> getAllTasks() {
-
-        return taskService.findAllTasks();
+    public List<TaskResponse> getAllTasks() {
+        return TaskMapper.toResponseList(taskService.findAllTasks());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable Long id){
+    public ResponseEntity<TaskResponse> getTaskById(@PathVariable Long id){
         Task task = taskService.getTaskById(id);
-        return ResponseEntity.ok(task);
+        return ResponseEntity.ok(TaskMapper.toResponse(task));
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask( @Valid @RequestBody Task task){
+    public ResponseEntity<TaskResponse> createTask(
+            @Valid @RequestBody TaskRequest request) {
+
+        Task task = TaskMapper.toEntity(request);
+
         Task savedTask = taskService.createTask(task);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(savedTask);
+                .body(TaskMapper.toResponse(savedTask));
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTask(@PathVariable Long id,
-                           @Valid @RequestBody Task updatedTask) {
+    public ResponseEntity<TaskResponse> updateTask(
+            @PathVariable Long id,
+            @Valid @RequestBody TaskRequest request){
 
-        Task result = taskService.updateTask(id, updatedTask);
-        return ResponseEntity.ok(result);
+        Task task = TaskMapper.toEntity(request);
+        Task result = taskService.updateTask(id,task);
+        return ResponseEntity.ok(TaskMapper.toResponse(result));
 
     }
     @DeleteMapping("/{id}")
@@ -52,14 +60,14 @@ public class TaskController {
         return ResponseEntity.ok().build();
     }
     @GetMapping("/completed/{completed}")
-    public List<Task> getCompletedTasks(
+    public List<TaskResponse> getCompletedTasks(
             @PathVariable Boolean completed){
 
-        return taskService.getCompletedTasks(completed);
+        return TaskMapper.toResponseList(taskService.getCompletedTasks(completed));
     }
     @GetMapping("/search")
-    public  List<Task> searchTask(@RequestParam String title){
-        return taskService.searchTasks(title);
+    public  List<TaskResponse> searchTask(@RequestParam String title){
+        return TaskMapper.toResponseList(taskService.searchTasks(title));
 
     }
     /*
